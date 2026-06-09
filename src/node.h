@@ -42,7 +42,7 @@ struct Node *createElement(char *name, struct Property *properties, struct Node 
 struct Node *createElementFromFunction(FunctionElement function, struct Property *properties, struct Node *children);
 #define h(creator, properties, children) _Generic((creator), char*: createElement, FunctionElement: createElementFromFunction)(creator, properties, children);
 char *ElementToString(struct Element *element);
-void *freeElement(struct Element *element);
+void freeElement(struct Element *element);
 
 // TEXT
 struct Node *createText(char *text);
@@ -230,7 +230,7 @@ char *ElementToString(struct Element *element) {
     return output;
 }
 
-void *freeElement(struct Element *element) {
+void freeElement(struct Element *element) {
     free(element->name);
     freeProperties(element->properties);
     

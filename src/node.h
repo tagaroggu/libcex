@@ -75,7 +75,7 @@ char *NodeToString(struct Node *node) {
             return ElementToString((struct Element*)node->data);
             break;
         case NODE_TEXT:
-            return NodeToString((struct Node*)node->data);
+            return TextToString((struct Text*)node->data);
             break;
         case NODE_COMMENT:
             return CommentToString((struct Comment*)node->data);
@@ -122,12 +122,16 @@ char *NodeSiblingsToString(struct Node *node) {
 
 int appendChild(struct Node *parent, struct Node *child) {
     // Parent node should be an element
-    // Cycle through and append 
+    // Cycle through and append
 
     if (parent->type == NODE_ELEMENT) {
-        struct Node *cNode = ((struct Element*)parent->data)->children;
+        if (((struct Element*)parent->data)->children != NULL) {
+            struct Node *cNode = ((struct Element*)parent->data)->children;
 
-        appendSibling(cNode, child);
+            appendSibling(cNode, child);
+        } else {
+            ((struct Element*)parent->data)->children = child;
+        }
 
         return 0;
     } else {

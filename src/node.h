@@ -21,6 +21,8 @@ struct Element {
     struct Node *children;
 };
 
+typedef struct Node* (*FunctionElement)(struct Property *properties, struct Node *children);
+
 struct Text {
     char *text;
 };
@@ -36,6 +38,8 @@ char *NodeToString(struct Node *node);
 // ELEMENT
 int appendChild(struct Node *parent, struct Node *child);
 struct Node *createElement(char *name, struct Property *properties, struct Node *children);
+struct Node *createElementFromFunction(FunctionElement function, struct Property *properties, struct Node *children);
+#define h(creator, properties, children) _Generic((creator), char*: createElement, FunctionElement: createElementFromFunction)(creator, properties, children);
 char *ElementToString(struct Element *element);
 
 // TEXT
@@ -156,6 +160,10 @@ struct Node *createElement(char *name, struct Property *properties, struct Node 
     output->nextSibling = NULL;
 
     return output;
+}
+
+struct Node *createElementFromFunction(FunctionElement function, struct Property *properties, struct Node *children) {
+    return function(properties, children);
 }
 
 char *ElementChildrenToString(struct Element *element) {

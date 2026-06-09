@@ -68,12 +68,28 @@ void elementWithText() {
     printf("elementWithText: %i\n", result);
 }
 
+struct Node *hMacroExample(struct Property *properties, struct Node *children) {
+    return createElement("example", properties, children);
+}
+
+void hMacro() {
+    struct Node *f = h(hMacroExample, NULL, NULL);
+    struct Node *s = h("example", NULL, NULL);
+
+    int result = strcmp(NodeToString(f), NodeToString(s));
+
+    assert(result == 0);
+
+    printf("hMacro: %i\n", result);
+}
+
 int main() {
     justElement();
     elementWithChild();
     elementsNested();
     justText();
     elementWithText();
+    hMacro();
 
     return 0;
 }

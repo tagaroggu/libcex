@@ -1,0 +1,258 @@
+#include "property.h"
+
+#ifndef LIBCEX_NODE_H
+#define LIBCEX_NODE_H
+
+enum NodeType {
+    NODE_ELEMENT,
+    NODE_TEXT,
+    NODE_COMMENT
+}
+
+struct Node {
+    enum NodeType type;
+    void *data;
+    struct Node *nextSibling;
+};
+
+struct Element {
+    char *name;
+    struct Property *properties;
+    struct Node *children;
+};
+
+struct Text {
+    char *text;
+};
+struct Comment {
+    char *text;
+};
+
+// NODE
+void appendSibling(struct Node *first, struct Node *second);
+char *NodeToString(struct Node *node);
+
+// ELEMENT
+int appendChild(struct Node *parent, struct Node *child);
+struct Node *createElement(char *name, struct Property *properties, struct Node *children);
+char *ElementToString(struct Element *element);
+
+// TEXT
+struct Node *createText(char *text);
+char *TextToString(struct Text *text);
+
+// COMMENT
+struct Node *createComment(char *text);
+char *CommentToString(struct Comment *comment);
+
+#endif
+#ifdef LIBCEX_NODE_IMPLEMENTATION
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+// NODE
+
+void appendSibling(struct Node *first, struct Node *second) {
+    struct Node *cNode = first;
+
+    while (cNode->nextSibling != NULL) {
+        cNode = cNode->nextSibling;
+    }
+
+    cNode->nextSibling = second;
+}
+
+char *NodeToString(struct Node *node) {
+    if (node == NULL) {
+        return NULL;
+    }
+
+    switch (node->type) {
+        case NODE_ELEMENT:
+            return ElementToString((struct Element*)node->data);
+            break;
+        case NODE_TEXT:
+            return NodeToString((struct Node*)node->data);
+            break;
+        case NODE_COMMENT:
+            return CommentToString((struct Comment*)node->data);
+            break;
+        default:
+            return NULL;
+    }
+}
+
+char *NodeSiblingsToString(struct Node *node) {
+    if (node == NULL) {
+        return NULL;
+    }
+
+    char *cStr = NodeToString(node);
+
+    if (node->nextSibling != NULL) {
+        char *prevStr = NodeSiblingsToString(node->nextSibling);
+
+        if (prevStr != NULL) {
+            size_t prevStrLen = strlen(prevStr);
+
+            size_t cStrLen = strlen(cStr);
+
+            size_t outputLen = cStrLen + prevStrLen + 1;
+
+            char *output = malloc(sizeof(char) * (cStrLen + prevStrLen + 1));
+
+            snprintf(output, outputLen, "%s%s", cStr, prevStr);
+
+            free(cStr);
+            free(prevStr);
+
+            return output;
+        } else {
+            return cStr;
+        }
+    } else {
+        return cStr;
+    }
+}
+
+// ELEMENT
+
+int appendChild(struct Node *parent, struct Node *child) {
+    // Parent node should be an element
+    // Cycle through and append 
+
+    if (parent->type == NODE_ELEMENT) {
+        struct Node *cNode = *((struct Element*)parent->data)->children;
+
+        appendSibling(cNode, child);
+
+        return 0;
+    } else {
+        return -1;
+    }
+}
+
+struct Node *createElement(char *name, struct Property *properties, struct Node *children) {
+    struct Node *output = (struct Node*)malloc(sizeof(struct Node));
+    output->type = NODE_ELEMENT;
+
+    output->data = malloc(sizeof(struct Element));
+
+    size_t nameLen = strlen(name);
+    *((struct Element*)output->data)->name = malloc(sizeof(char) * (nameLen + 1));
+    strncpy(*((struct Element*)output->data)->name, name, nameLen);
+
+    *((struct Element*)output->data)->properties = properties;
+
+    *((struct Element*)output->data)->children = children;
+
+    output->nextSibling = NULL;
+
+    return output;
+}
+
+char *ElementChildrenToString(struct Element *element) {
+    return NodeSiblingsToString(element->children);
+}
+
+char *ElementToString(struct Element *element) {
+    if (element == NULL) return NULL;
+    size_t nameLen = strlen(element->name);
+
+    char *properties = PropertiesToString(element->properties);
+    if (properties == NULL) {
+        properties = malloc(sizeof(char) * 1);
+        strncpy(properties, "", 1);
+    } else {
+        size_t tempLen = strlen(properties) + 2;
+        char *temp = malloc(sizeof(char) * tempLen);
+
+        snprintf(temp, tempLen, " %s", properties);
+        free(properties);
+
+        properties = temp;
+    }
+    size_t propLen = strlen(properties);
+
+    char *children = ElementChildrenToString(element);
+    if (children == NULL) {
+        children = malloc(sizeof(char) * 1);
+        strncpy(children, "", 1);
+    }
+    size_t childrenLen = strLen(children);
+
+    // <$name$properties>$children</$name> = nameLen * 2 + propertiesLen + childrenLen + 5 + 1
+
+    size_t outputLen = nameLen * 2 + propertiesLen + childrenLen + 6;
+    char *output = malloc(sizeof(char) * outputLen);
+
+    snprintf(output, outputLen, "<%s%s>%s</%s>", element->name, properties, children, name);
+
+    free(properties);
+    free(children);
+
+    return output;
+}
+
+// TEXT
+
+struct Node *createText(char *text) {
+    struct Node *output = (struct Node*)malloc(sizeof(struct Node));
+    output->type = NODE_TEXT;
+
+    output->data = malloc(sizeof(struct Text));
+
+    size_t textLen = strlen(text);
+    *((struct Text*)output->data)->text = malloc(sizeof(char) * (textLen + 1));
+    strncpy(*((struct Text*)output->data)->text, text, textLen);
+
+    output->nextSibling = NULL;
+
+    return output;
+}
+
+char *TextToString(struct Text *text) {
+    if (text == NULL) {
+        return NULL;
+    }
+
+    size textLen = strlen(text->text);
+    char *output = malloc(sizeof(char) * (textLen + 1));
+    strncpy(output, text->text, textLen);
+
+    return output;
+}
+
+// COMMENT
+
+struct Node *createComment(char *text) {
+    struct Node *output = (struct Node*)malloc(sizeof(struct Node));
+    output->type = NODE_COMMENT;
+
+    output->data = malloc(sizeof(struct COMMENT));
+
+    size_t textLen = strlen(text);
+    *((struct COMMENT*)output->data)->text = malloc(sizeof(char) * (textLen + 1));
+    strncpy(*((struct COMMENT*)output->data)->text, text, textLen);
+
+    output->nextSibling = NULL;
+
+    return output;
+}
+
+char *CommentToString(struct Comment *comment) {
+    if (comment == NULL) {
+        return NULL;
+    }
+
+    size_t textLen = strlen(comment->text);
+    // "<!--" and "-->\0" is 8 bytes
+    char *output = malloc(sizeof(char) * (textLen + 8));
+    snprintf(output, textLen + 8, "<!--%s-->", comment->text);
+
+    return output;
+}
+
+#endif

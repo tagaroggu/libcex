@@ -1,7 +1,9 @@
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
+//#include <string.h>
+//#include <stdio.h>
+//#include <stdlib.h>
 
+#ifndef LIBCEX_PROPERTY_H
+#define LIBCEX_PROPERTY_H
 struct Property;
 
 void appendProperty(struct Property *first, struct Property *second);
@@ -16,7 +18,12 @@ char *PropertyToString(struct Property *property);
 
 char *PropertiesToString(struct Property *property);
 
+#endif
 #ifdef LIBCEX_PROPERTY_IMPLEMENTATION
+
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 struct Property {
   char *name;
@@ -29,7 +36,7 @@ void appendProperty(struct Property *first, struct Property *second) {
 }
 
 struct Property *createProperty(char *name, char *value) {
-  struct Property *output = malloc(sizeof(struct Property));
+  struct Property *output = (struct Property*)malloc(sizeof(struct Property));
 
   output->name = malloc(sizeof(char) * strlen(name));
   strcpy(output->name, name);
@@ -53,6 +60,9 @@ void freeProperties(struct Property *property) {
 }
 
 char *PropertyToString(struct Property *property) {
+  if (property == NULL) {
+    return NULL;
+  }
   // + 4 for = "" and \0
   size_t size = sizeof(char) * (strlen(property->name) + strlen(property->value) + 4);
   char *output = malloc(size);
@@ -63,6 +73,9 @@ char *PropertyToString(struct Property *property) {
 }
 
 char *PropertiesToString(struct Property *property) {
+  if (property == NULL) {
+    return NULL;
+  }
   char *currentStr = PropertyToString(property);
 
   if (property->next != NULL) {

@@ -1,5 +1,10 @@
+#ifndef LIBCEX_H
+#define LIBCEX_H
+
 #include "property.h"
-#include "element.h"
+#include "node.h"
+
+#endif
 
 #ifdef LIBCEX_IMPLEMENTATION
 

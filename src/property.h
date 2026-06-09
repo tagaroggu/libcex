@@ -4,7 +4,11 @@
 
 #ifndef LIBCEX_PROPERTY_H
 #define LIBCEX_PROPERTY_H
-struct Property;
+struct Property {
+  char *name;
+  char *value;
+  struct Property *next;
+};
 
 void appendProperty(struct Property *first, struct Property *second);
 
@@ -24,12 +28,6 @@ char *PropertiesToString(struct Property *property);
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-struct Property {
-  char *name;
-  char *value;
-  struct Property *next;
-};
 
 void appendProperty(struct Property *first, struct Property *second) {
   first->next = second;

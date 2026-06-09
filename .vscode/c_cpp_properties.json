@@ -5,7 +5,7 @@
             "includePath": [
                 "${workspaceFolder}/**"
             ],
-            "defines": [],
+            "defines": ["LIBCEX_IMPLEMENTATION","LIBCEX_NODE_IMPLEMENTATION", "LIBCEX_PROPERTY_IMPLEMENTATION"],
             "compilerPath": "/usr/bin/clang",
             "cStandard": "c17",
             "cppStandard": "c++14",

@@ -34,6 +34,7 @@ struct Comment {
 // NODE
 void appendSibling(struct Node *first, struct Node *second);
 char *NodeToString(struct Node *node);
+void freeNode(struct Node *node);
 
 // ELEMENT
 int appendChild(struct Node *parent, struct Node *child);
@@ -41,14 +42,17 @@ struct Node *createElement(char *name, struct Property *properties, struct Node 
 struct Node *createElementFromFunction(FunctionElement function, struct Property *properties, struct Node *children);
 #define h(creator, properties, children) _Generic((creator), char*: createElement, FunctionElement: createElementFromFunction)(creator, properties, children);
 char *ElementToString(struct Element *element);
+void *freeElement(struct Element *element);
 
 // TEXT
 struct Node *createText(char *text);
 char *TextToString(struct Text *text);
+void freeText(struct Text *text);
 
 // COMMENT
 struct Node *createComment(char *text);
 char *CommentToString(struct Comment *comment);
+void freeComment(struct Comment *comment);
 
 #endif
 #ifdef LIBCEX_NODE_IMPLEMENTATION
@@ -122,12 +126,29 @@ char *NodeSiblingsToString(struct Node *node) {
     }
 }
 
+void freeNode(struct Node *node) {
+    switch (node->type) {
+        case NODE_ELEMENT:
+            freeElement((struct Element*)node->data);
+            break;
+        case NODE_TEXT:
+            freeText((struct Text*)node->data);
+            break;
+        case NODE_COMMENT:
+            freeComment((struct Comment*)node->data);
+            break;
+    }
+
+    if (node->nextSibling != NULL) {
+        freeNode(node->nextSibling);
+    }
+
+    free(node);
+}
+
 // ELEMENT
 
 int appendChild(struct Node *parent, struct Node *child) {
-    // Parent node should be an element
-    // Cycle through and append
-
     if (parent->type == NODE_ELEMENT) {
         if (((struct Element*)parent->data)->children != NULL) {
             struct Node *cNode = ((struct Element*)parent->data)->children;
@@ -209,6 +230,15 @@ char *ElementToString(struct Element *element) {
     return output;
 }
 
+void *freeElement(struct Element *element) {
+    free(element->name);
+    freeProperties(element->properties);
+    
+    freeNode(element->children);
+
+    free(element);
+}
+
 // TEXT
 
 struct Node *createText(char *text) {
@@ -236,6 +266,11 @@ char *TextToString(struct Text *text) {
     strncpy(output, text->text, textLen);
 
     return output;
+}
+
+void freeText(struct Text *text) {
+    free(text->text);
+    free(text);
 }
 
 // COMMENT
@@ -266,6 +301,11 @@ char *CommentToString(struct Comment *comment) {
     snprintf(output, textLen + 8, "<!--%s-->", comment->text);
 
     return output;
+}
+
+void freeComment(struct Comment *comment) {
+    free(comment->text);
+    free(comment);
 }
 
 #endif
